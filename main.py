@@ -31,8 +31,42 @@ Academic Integrity Statement:
     submitting is my own original work.
 """
 
-""" Write any import statements here (and delete this line)."""
+import cpu, decoder, disassembler, risc_v_helpers
 
+def fibonnaci(n):
+    return [
+        risc_v_helpers.addi(1, 0, 0),     # 0x00: a = 0
+        risc_v_helpers.addi(2, 0, 1),     # 0x04: b = 1
+        risc_v_helpers.addi(3, 0, n),     # 0x08: counter = n
+        risc_v_helpers.beq(3, 0, 24),     # 0x0C: loop: if counter == 0, jump to end (0x24)
+        risc_v_helpers.add(4, 1, 2),      # 0x10: temp = a + b
+        risc_v_helpers.addi(1, 2, 0),     # 0x14: a = b
+        risc_v_helpers.addi(2, 4, 0),     # 0x18: b = temp
+        risc_v_helpers.addi(3, 3, -1),    # 0x1C: counter -= 1
+        risc_v_helpers.jal(0, -20),       # 0x20: jump back to loop (0x0C): 0x0C - 0x20 = -20
+        risc_v_helpers.ECALL,             # 0x24: end: stop
+    ]
+
+def trace_run(cpu, max_cycles=1000000):
+    pc = cpu.pc
+    instr = cpu.fetch()
+    before = list(cpu.regs.regs)          # snapshot of all 32 registers
+
+    text = "ecall" if instr == risc_v_helpers.ECALL else disassembler.disassemble_word(instr)
+    keep_going = cpu.execute(cpu, instr)
+    count += 1
+
+    changes = [
+         f"x{i}: {cpu.to_signed(before[i])} -> {cpu.to_signed(cpu.regs.regs[i])}"
+         for i in range(32)
+        if cpu.regs.regs[i] != before[i]
+        ]
+    
+    change_text = ", ".join(changes) if changes else "no register change"
+    print(f"{count:>4}  {pc:#06x}  {text:<18} {change_text}")
+    
+    if not keep_going:
+        return count
 
 def main():
     """Write your code here (and delete this line)."""

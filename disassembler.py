@@ -31,7 +31,7 @@ Academic Integrity Statement:
     submitting is my own original work.
 """
 
-""" Write any import statements here (and delete this line)."""
+import decoder
 
 
 def id_instruction(fields):
@@ -76,3 +76,8 @@ def format(name, fields):
     if name == "jal":
         return f"{name} {reg(rd)}, {imm}"
     return "unknown"
+
+def disassemble_word(instr):
+    """Convenience: raw 32-bit instruction -> assembly text."""
+    fields = decoder.decode(instr)
+    return format(fields, id_instruction(fields))

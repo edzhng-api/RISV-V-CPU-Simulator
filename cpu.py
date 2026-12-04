@@ -33,6 +33,11 @@ Academic Integrity Statement:
 
 import constants, decoder
 
+
+def to_signed(value):
+    """Interpret a 32-bit unsigned number as a signed (two's complement) number."""
+    value &= constants.mask32
+    return value - (1 << 32) if value & 0x80000000 else value
 #Register File Class
 #Takes and stores operations, intermediate data, and result for future use
 class RegisterFile:
