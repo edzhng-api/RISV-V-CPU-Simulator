@@ -36,23 +36,24 @@ import constants, decoder
 
 def to_signed(value):
     """Interpret a 32-bit unsigned number as a signed (two's complement) number."""
-    value &= constants.mask32
+    value &= constants.MASK32
     return value - (1 << 32) if value & 0x80000000 else value
+
 #Register File Class
 #Takes and stores operations, intermediate data, and result for future use
 class RegisterFile:
-    
+
     def __init__(self):
         #32 memory slots for each register file
         self.regs = [0]*32
-        
+
     def read(self, index):
         return self.regs[index]
-    
+
     def write(self, index, value):
         if index == 0: # writes to x0 is ignored
             return
-        self.regs[index] = value & constants.mask32 # the result is masked because the processor needs it in 32 bits
+        self.regs[index] = value & constants.MASK32 # the result is masked because the processor needs it in 32 bits
         return
 
 #Memory Class
@@ -60,33 +61,34 @@ class RegisterFile:
 class Memory:
     def __init__(self, size=4096):
         self.data = [0]*size
-        
+
     def read_word(self, address):
         d = self.data
         #By convention, each byte is shifted left so that the lowest byte is at the lowest address
         return d[address] | d[address+1] << 8 | d[address+2] << 16 | d[address+3] << 24
-    
+
     def write_word(self, address, value):
-        value &= constants.mask32
+        value &= constants.MASK32
         for i in range(4):
-            self.data[address + i] = (self.data[address + i] >> (8*i)) & 0xFF
-            
+            # FIX: store byte i of `value` (the old code shifted the byte already in memory)
+            self.data[address + i] = (value >> (8*i)) & 0xFF
+
     def load_program(self, words):
         for i, word in enumerate(words):
             self.write_word(0+4*i, word)
-            
+
 #CPU Class
 #Putting it all together creates a single CPU instance that is ready for use in the program
 class CPU:
     def __init__(self, mem_size=4096):
         self.regs = RegisterFile()
-        self.memory = Memory(mem_size)
-        self.program_counter = 0
-        
-    def fetch(self):
-        return self.memory.read_word(self.program_counter)
+        self.mem = Memory(mem_size)   # FIX: was self.memory, but execute() uses cpu.mem
+        self.pc = 0                   # FIX: was self.program_counter, but execute() uses cpu.pc
 
-#Running the CPU 
+    def fetch(self):
+        return self.mem.read_word(self.pc)
+
+#Running the CPU
 
 #Error handling
 class IllegalInstruction(Exception):

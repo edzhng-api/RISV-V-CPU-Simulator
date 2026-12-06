@@ -31,31 +31,33 @@ Academic Integrity Statement:
     submitting is my own original work.
 """
 
-import decoder
+import constants, decoder
 
 
 def id_instruction(fields):
-    if fields["opcode"] == 0110011:
-        if fields["funct7"] == 0100000:
+    # FIX: opcodes such as 0110011 are a SyntaxError in Python (leading zero), and
+    # numbers like 1100011 would be read as decimal. The constants.OP_... names are used.
+    if fields["opcode"] == constants.OP_R:
+        if fields["funct7"] == 0b0100000:
             return "sub"
         else:
             return "add"
-    elif fields["opcode"] == 0010011:
+    elif fields["opcode"] == constants.OP_I_ARITH:
         return "addi"
-    elif fields["opcode"] == 0000011:
+    elif fields["opcode"] == constants.OP_LOAD:
         return "lw"
-    elif fields["opcode"] == 0100011:
+    elif fields["opcode"] == constants.OP_STORE:
         return "sw"
-    elif fields["opcode"] == 1100011:
+    elif fields["opcode"] == constants.OP_BRANCH:
         if fields["funct3"] == 1:
             return "bne"
         else:
             return "beq"
-    elif fields["opcode"] == 1101111:
+    elif fields["opcode"] == constants.OP_JAL:
         return "jal"
     else:
         return "unknown"
-    
+
 def reg(n):
     """Register number -> text, e.g. 5 -> 'x5'."""
     return f"x{n}"
@@ -80,4 +82,5 @@ def format(name, fields):
 def disassemble_word(instr):
     """Convenience: raw 32-bit instruction -> assembly text."""
     fields = decoder.decode(instr)
-    return format(fields, id_instruction(fields))
+    # FIX: the arguments were passed as (fields, name), but format() takes (name, fields)
+    return format(id_instruction(fields), fields)

@@ -33,13 +33,14 @@ Academic Integrity Statement:
 
 """ Write any import statements here (and delete this line)."""
 
-mask32 = 0xFFFFFFFF #insures that all data is limited to 32 bits
+MASK32 = 0xFFFFFFFF #insures that all data is limited to 32 bits
 
 #Opcode taken from RISC-V Reference Card
-OP_R = 0b0110011      
-OP_I_ARITH = 0b0010011  
+OP_R = 0b0110011
+OP_I_ARITH = 0b0010011
 OP_LOAD = 0b0000011
 OP_STORE = 0b0100011
 OP_BRANCH = 0b1100011
 OP_JAL = 0b1101111
 OP_JALR = 0b1100111
+OP_SYSTEM = 0b1110011   # ecall: used to stop the program

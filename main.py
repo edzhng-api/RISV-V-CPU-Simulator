@@ -47,29 +47,53 @@ def fibonnaci(n):
         risc_v_helpers.ECALL,             # 0x24: end: stop
     ]
 
-def trace_run(cpu, max_cycles=1000000):
-    pc = cpu.pc
-    instr = cpu.fetch()
-    before = list(cpu.regs.regs)          # snapshot of all 32 registers
+# FIX: the parameter was named `cpu`, which hid the imported cpu module, so cpu.execute
+# and cpu.to_signed were looked up on the CPU object. It is named `machine` now.
+def trace_run(machine, max_cycles=1000000):
+    count = 0                                   # FIX: count was never set before count += 1
+    while True:                                 # FIX: without a loop, only one instruction ran
+        if count >= max_cycles:                 # FIX: max_cycles was never used
+            raise cpu.CycleLimitExceeded(f"stopped after {max_cycles} instructions")
 
-    text = "ecall" if instr == risc_v_helpers.ECALL else disassembler.disassemble_word(instr)
-    keep_going = cpu.execute(cpu, instr)
-    count += 1
+        pc = machine.pc
+        instr = machine.fetch()
+        before = list(machine.regs.regs)          # snapshot of all 32 registers
 
-    changes = [
-         f"x{i}: {cpu.to_signed(before[i])} -> {cpu.to_signed(cpu.regs.regs[i])}"
-         for i in range(32)
-        if cpu.regs.regs[i] != before[i]
-        ]
-    
-    change_text = ", ".join(changes) if changes else "no register change"
-    print(f"{count:>4}  {pc:#06x}  {text:<18} {change_text}")
-    
-    if not keep_going:
-        return count
+        text = "ecall" if instr == risc_v_helpers.ECALL else disassembler.disassemble_word(instr)
+        keep_going = cpu.execute(machine, instr)
+        count += 1
+
+        changes = [
+             f"x{i}: {cpu.to_signed(before[i])} -> {cpu.to_signed(machine.regs.regs[i])}"
+             for i in range(32)
+            if machine.regs.regs[i] != before[i]
+            ]
+
+        change_text = ", ".join(changes) if changes else "no register change"
+        print(f"{count:>4}  {pc:#06x}  {text:<18} {change_text}")
+
+        if not keep_going:
+            return count
 
 def main():
-    """Write your code here (and delete this line)."""
+    n = 10
+    program = fibonnaci(n)
+
+    print("Program listing:")
+    for i, word in enumerate(program):
+        text = "ecall" if word == risc_v_helpers.ECALL else disassembler.disassemble_word(word)
+        print(f"  {4*i:#06x}  {word:#010x}  {text}")
+
+    print("\nDecoded fields of the first instruction:")
+    print(decoder.decode(program[0]))
+
+    machine = cpu.CPU()
+    machine.mem.load_program(program)
+
+    print("\nTrace (registers that changed after each instruction):")
+    total = trace_run(machine)
+
+    print(f"\n{total} instructions executed. fib({n}) = x1 = {machine.regs.read(1)}")
 
 
 if __name__ == "__main__":
