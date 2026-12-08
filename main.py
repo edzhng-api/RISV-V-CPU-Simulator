@@ -76,7 +76,7 @@ def trace_run(machine, max_cycles=1000000):
             return count
 
 def main():
-    n = 10
+    n = int(input("Enter number to find Fibonnaci: "))
     program = fibonnaci(n)
 
     print("Program listing:")
