@@ -76,8 +76,11 @@ def trace_run(machine, max_cycles=1000000):
             return count
 
 def main():
-    n = int(input("Enter number to find Fibonnaci: "))
-    program = fibonnaci(n)
+    num = input("Enter a positive whole number to find Fibonnaci sum: ")
+    while "." in num or int(num) < 0:
+        print("Enter a valid number.")
+        num = input("Enter a number to find Fibonnaci sum: ")
+    program = fibonnaci(int(num))
 
     print("Program listing:")
     for i, word in enumerate(program):
@@ -93,7 +96,7 @@ def main():
     print("\nTrace (registers that changed after each instruction):")
     total = trace_run(machine)
 
-    print(f"\n{total} instructions executed. fib({n}) = x1 = {machine.regs.read(1)}")
+    print(f"\n{total} instructions executed. fib({num}) = x1 = {machine.regs.read(1)}")
 
 
 if __name__ == "__main__":
