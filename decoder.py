@@ -3,7 +3,9 @@ Course Number: ENGR 13300
 Semester: Fall 2026
 
 Description:
-    Replace this line with a description of your program.
+    This file takes a 32-bit instruction number and breaks it into its
+    parts, like the opcode, the registers, and the immediate. The decode
+    function puts all of the parts into a dictionary so the other files can use them.
 
 Assignment Information:
     Assignment:     e.g. 7.2.1 Py1 Team 1 (for Python 1 Team task 1)
@@ -30,35 +32,40 @@ Academic Integrity Statement:
     another student access to my code.  The project I am
     submitting is my own original work.
 """
-
 import constants
 
 
 def bits(value, high, low):
     """Return bits [high:low] of value, as a number starting at bit 0."""
+    # How many bits are in the slice
     width = high - low + 1
+    # Shift the slice down and keep only those bits
     return (value >> low) & ((1 << width) - 1)
 
 
 def sign_extend(value, width):
     """Treat `value` as a `width`-bit two's complement number."""
+    # If the top bit is 1 the number is negative
     if value & (1 << (width - 1)):
         return value - (1 << width)
     return value
 
 
 def imm_i(instr):
+    # I-type immediate (addi, lw, jalr)
     # imm[11:0] = instr[31:20]
     return sign_extend(bits(instr, 31, 20), 12)
 
 
 def imm_s(instr):
+    # S-type immediate (sw)
     # imm[11:5] = instr[31:25], imm[4:0] = instr[11:7]
     raw = (bits(instr, 31, 25) << 5) | bits(instr, 11, 7)
     return sign_extend(raw, 12)
 
 
 def imm_b(instr):
+    # B-type immediate (beq, bne)
     # imm[12] = instr[31], imm[11] = instr[7],
     # imm[10:5] = instr[30:25], imm[4:1] = instr[11:8], imm[0] = 0
     raw = (
@@ -71,6 +78,7 @@ def imm_b(instr):
 
 
 def imm_j(instr):
+    # J-type immediate (jal)
     # imm[20] = instr[31], imm[19:12] = instr[19:12], imm[11] = instr[20],
     # imm[10:1] = instr[30:21], imm[0] = 0
     raw = (
@@ -84,6 +92,7 @@ def imm_j(instr):
 
 def decode(instr):
     """Split a 32-bit instruction into a dictionary of fields."""
+    # These fields are in the same place for every instruction
     fields = {
         "opcode": bits(instr, 6, 0),
         "rd":     bits(instr, 11, 7),
@@ -93,6 +102,7 @@ def decode(instr):
         "funct7": bits(instr, 31, 25),
     }
 
+    # The opcode tells which immediate to use
     op = fields["opcode"]
     if op in (constants.OP_I_ARITH, constants.OP_LOAD, constants.OP_JALR):
         fields["imm"] = imm_i(instr)

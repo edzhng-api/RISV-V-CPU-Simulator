@@ -3,7 +3,9 @@ Course Number: ENGR 13300
 Semester: Fall 2026
 
 Description:
-    Replace this line with a description of your program.
+    This file changes an instruction number back into assembly text that is
+    easy to read, like "addi x1, x0, 10". I use it to print the program
+    listing and the trace in main.py.
 
 Assignment Information:
     Assignment:     e.g. 7.2.1 Py1 Team 1 (for Python 1 Team task 1)
@@ -30,13 +32,11 @@ Academic Integrity Statement:
     another student access to my code.  The project I am
     submitting is my own original work.
 """
-
 import constants, decoder
 
 
 def id_instruction(fields):
-    # FIX: opcodes such as 0110011 are a SyntaxError in Python (leading zero), and
-    # numbers like 1100011 would be read as decimal. The constants.OP_... names are used.
+    # Find the instruction name from the opcode (and funct7 or funct3)
     if fields["opcode"] == constants.OP_R:
         if fields["funct7"] == 0b0100000:
             return "sub"
@@ -63,6 +63,7 @@ def reg(n):
     return f"x{n}"
 
 def format(name, fields):
+    # Make the assembly text for each type of instruction
     rd, rs1, rs2, imm = fields["rd"], fields["rs1"], fields["rs2"], fields.get("imm")
 
     if name in ("add", "sub"):
@@ -81,6 +82,6 @@ def format(name, fields):
 
 def disassemble_word(instr):
     """Convenience: raw 32-bit instruction -> assembly text."""
+    # Decode it, find the name, then make the text
     fields = decoder.decode(instr)
-    # FIX: the arguments were passed as (fields, name), but format() takes (name, fields)
     return format(id_instruction(fields), fields)

@@ -3,7 +3,9 @@ Course Number: ENGR 13300
 Semester: Fall 2026
 
 Description:
-    Replace this line with a description of your program.
+    This file holds the numbers that the rest of my CPU simulator uses,
+    like the 32-bit mask and the opcodes for each instruction. I put them in
+    one file so I do not have to type them over and over in other files.
 
 Assignment Information:
     Assignment:     e.g. 7.2.1 Py1 Team 1 (for Python 1 Team task 1)
@@ -30,17 +32,15 @@ Academic Integrity Statement:
     another student access to my code.  The project I am
     submitting is my own original work.
 """
+# Keeps a number to 32 bits
+MASK32 = 0xFFFFFFFF
 
-""" Write any import statements here (and delete this line)."""
-
-MASK32 = 0xFFFFFFFF #insures that all data is limited to 32 bits
-
-#Opcode taken from RISC-V Reference Card
-OP_R = 0b0110011
-OP_I_ARITH = 0b0010011
-OP_LOAD = 0b0000011
-OP_STORE = 0b0100011
-OP_BRANCH = 0b1100011
-OP_JAL = 0b1101111
-OP_JALR = 0b1100111
+# Opcodes from the RISC-V Reference Card
+OP_R = 0b0110011        # add, sub
+OP_I_ARITH = 0b0010011  # addi
+OP_LOAD = 0b0000011     # lw
+OP_STORE = 0b0100011    # sw
+OP_BRANCH = 0b1100011   # beq, bne
+OP_JAL = 0b1101111      # jal
+OP_JALR = 0b1100111     # jalr
 OP_SYSTEM = 0b1110011   # ecall: used to stop the program
